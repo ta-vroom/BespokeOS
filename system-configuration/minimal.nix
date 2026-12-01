@@ -20,6 +20,8 @@
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
   networking.hostName = "bespokeos-minimal";
+  networking.hostId = lib.mkDefault "b3500501";
+  boot.supportedFilesystems = [ "zfs" ];
   system.disableInstallerTools = true;
   security.sudo.enable = false;
 
