@@ -90,6 +90,7 @@ let
     dominance { s0 }
     category c0;
     level s0:c0;
+    mlsconstrain file { read } (h1 dom l2);
 
     # 5. Types, attributes, roles, and baseline rules
     attribute domain;
