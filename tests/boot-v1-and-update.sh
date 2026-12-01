@@ -45,6 +45,18 @@ verify_mounts
 ssh_guest 'mkdir -p /var/lib && echo "var-persisted-from-1.0.0" > /var/lib/persist-test'
 ssh_guest 'echo "etc-persisted-from-1.0.0" > /etc/persist-etc-test'
 
+# 3b. Verify SELinux is active (permissive), policy loaded, and EROFS /nix/store labels baked in
+ssh_guest '
+  set -euo pipefail
+  test -d /sys/fs/selinux
+  getenforce | grep -qx Permissive
+  sestatus | grep -qE "SELinux status:[[:space:]]+enabled"
+  sestatus | grep -qE "Loaded policy name:[[:space:]]+bespokeos"
+  SYSTEMD_BIN=$(readlink -f /run/current-system/systemd/lib/systemd/systemd)
+  secon -t -f "$SYSTEMD_BIN" | grep -qx "systemd_exec_t"
+  matchpathcon -V "$SYSTEMD_BIN"
+'
+
 # Record how the ESP is mounted on the running v1.0.0 system (useful for debugging UUID mismatches)
 ssh_guest 'findmnt /boot; blkid | grep -i vfat; cat /etc/fstab 2>/dev/null || true' | tee /tmp/guest-esp-v100.txt
 
