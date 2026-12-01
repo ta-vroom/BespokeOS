@@ -12,6 +12,7 @@
   imports = [
     ./desktop.nix
     ./image.nix
+    ./selinux.nix
     ./size-reduction.nix
     ./size-reduction-desktop.nix
     ./update.nix

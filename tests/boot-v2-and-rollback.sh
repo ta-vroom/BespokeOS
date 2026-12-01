@@ -50,6 +50,18 @@ verify_mounts
 ssh_guest 'test "$(cat /var/lib/persist-test)" = "var-persisted-from-1.0.0"'
 ssh_guest 'test "$(cat /etc/persist-etc-test)" = "etc-persisted-from-1.0.0"'
 
+# Verify SELinux is active (permissive) and Slot B EROFS /nix/store labels are intact
+ssh_guest '
+  set -euo pipefail
+  test -d /sys/fs/selinux
+  getenforce | grep -qx Permissive
+  sestatus | grep -qE "SELinux status:[[:space:]]+enabled"
+  sestatus | grep -qE "Loaded policy name:[[:space:]]+bespokeos"
+  SYSTEMD_BIN=$(readlink -f /run/current-system/systemd/lib/systemd/systemd)
+  secon -t -f "$SYSTEMD_BIN" | grep -qx "systemd_exec_t"
+  matchpathcon -V "$SYSTEMD_BIN"
+'
+
 # Verify systemd-boot decremented +3-0 -> +2-1 and systemd-bless-boot marks it good
 if ! verify_bless_boot; then
   echo "::group::bless-boot diagnostics"
